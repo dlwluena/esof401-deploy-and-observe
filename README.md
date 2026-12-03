@@ -7,7 +7,7 @@ with free industry tools.
 
 | Phase | Tool |
 |---|---|
-| Packaging | Docker + Docker Compose *(coming next)* |
+| Packaging | Docker + Docker Compose |
 | Deployment (CI/CD) | GitHub Actions *(coming next)* |
 | Monitoring | Prometheus + Grafana *(coming next)* |
 | Logging (bonus) | Grafana Loki *(coming next)* |
@@ -41,6 +41,22 @@ Every log line is one JSON object written to stdout, with `level` (`info`, `warn
 | `STUDENT_ID` | `unknown` | Shown in logs and `/health` |
 | `APP_VERSION` | `dev` | Version reported by `/health` |
 | `LOG_LEVEL` | `INFO` | Minimum log level |
+
+## Run with Docker (recommended)
+
+Requires Docker Engine with the Compose plugin (Docker Desktop, or Colima on macOS).
+
+```bash
+docker compose up -d --build
+```
+
+- API: http://localhost:8000 (interactive docs at http://localhost:8000/docs)
+- Check it: `curl localhost:8000/health`
+- Logs: `docker compose logs -f app`
+- Stop: `docker compose down`
+
+The container runs as a non-root user and has a Docker `HEALTHCHECK` on `/health`;
+`docker ps` shows it as `healthy` once the app is up.
 
 ## Run locally (without Docker)
 

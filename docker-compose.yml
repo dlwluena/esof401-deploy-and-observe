@@ -1,0 +1,20 @@
+# Starts the application. Prometheus, Grafana and Loki are added as further
+# services in the next steps, so one `docker compose up` starts everything.
+name: esof401
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        APP_VERSION: ${APP_VERSION:-local}
+    image: notes-api:local
+    container_name: notes-api
+    ports:
+      - "8000:8000"          # host:container
+    environment:
+      # Shown in every log line and on /health, so it is visible in the screenshots.
+      STUDENT_NAME: ${STUDENT_NAME:-Handan Vural}
+      STUDENT_ID: ${STUDENT_ID:-20222022396}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    restart: unless-stopped
