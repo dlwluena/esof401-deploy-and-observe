@@ -4,3 +4,6 @@ __pycache__/
 .pytest_cache/
 .env
 .DS_Store
+
+# Report draft and screenshots (submitted to Sanal Kampus, not to GitHub)
+report/

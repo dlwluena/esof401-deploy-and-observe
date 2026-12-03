@@ -7,3 +7,5 @@ tests
 .env
 .DS_Store
 README.md
+docs
+report

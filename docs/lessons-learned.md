@@ -26,3 +26,16 @@ could not read it and Uvicorn crashed on start. `docker inspect` showed the cont
 file mode on the host).
 **Lesson:** Running as non-root is safer but makes file permissions matter; the health check and
 logs found the problem quickly.
+
+## 4. Build context grew to 3.24 MB
+**Problem:** After saving report screenshots in the project folder, the build printed
+`Sending build context to Docker daemon 3.24MB` instead of about 11 kB.
+**Fix:** Added `report` and `docs` to `.dockerignore`; the context went back to 11.2 kB and the
+image did not change.
+**Lesson:** Read the first line of the build output, and update `.dockerignore` when adding
+non-code folders.
+
+## 5. `buildx Docker CLI plugin not found`
+**Problem:** Colima does not ship the `buildx` plugin, so Compose falls back to the classic builder.
+**Fix:** Builds still work; optional fix on macOS: `brew install docker-buildx` and link it into
+`~/.docker/cli-plugins`. GitHub Actions uses BuildKit, so the pipeline is not affected.
