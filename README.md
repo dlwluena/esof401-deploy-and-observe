@@ -1,5 +1,7 @@
 # Notes API: From Code to Production
 
+[![CI/CD](https://github.com/dlwluena/esof401-deploy-and-observe/actions/workflows/ci.yml/badge.svg)](https://github.com/dlwluena/esof401-deploy-and-observe/actions/workflows/ci.yml)
+
 ESOF401 Software Deployment and Maintenance, final project.
 
 A small FastAPI service that is packaged, deployed automatically and made observable
@@ -8,7 +10,7 @@ with free industry tools.
 | Phase | Tool |
 |---|---|
 | Packaging | Docker + Docker Compose |
-| Deployment (CI/CD) | GitHub Actions *(coming next)* |
+| Deployment (CI/CD) | GitHub Actions |
 | Monitoring | Prometheus + Grafana *(coming next)* |
 | Logging (bonus) | Grafana Loki *(coming next)* |
 
@@ -57,6 +59,25 @@ docker compose up -d --build
 
 The container runs as a non-root user and has a Docker `HEALTHCHECK` on `/health`;
 `docker ps` shows it as `healthy` once the app is up.
+
+## CI/CD pipeline
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`
+(and manually from the Actions tab):
+
+1. **build**: installs the dependencies and checks that the application compiles and imports.
+2. **test**: runs the pytest suite and uploads the test report.
+3. **package**: builds the Docker image, starts it and waits for the health check to report
+   `healthy`, then pushes it to GitHub Container Registry (only on `main`).
+
+The published image can be pulled with:
+
+```bash
+docker pull ghcr.io/dlwluena/notes-api:latest
+```
+
+No secrets are stored in the repository: the registry login uses the `GITHUB_TOKEN` that
+GitHub provides to each run.
 
 ## Run locally (without Docker)
 
