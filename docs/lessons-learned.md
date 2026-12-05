@@ -44,3 +44,18 @@ non-code folders.
 **Problem:** The first pipeline run succeeded but showed a warning: some actions target
 Node.js 20, which GitHub is phasing out, and are forced to run on Node.js 24.
 **Fix:** None needed for the result; updating the actions to newer major versions removes it.
+
+## 7. Alerts did not fire during the first test
+**Problem:** The first traffic loop was stopped with Ctrl+C after a few seconds. The error rate
+and latency were high only briefly, so with `for: 30s` the alerts stayed inactive or pending.
+**Fix:** Sent error and slow traffic for about two minutes; `HighErrorRate` and `HighLatencyP95`
+went from pending to firing.
+**Lesson:** `for` and the `[1m]` rate window ignore short spikes on purpose; testing an alert
+needs a sustained problem.
+
+## 8. `promtool check config` reported a missing rules file
+**Problem:** Validating `prometheus.yml` on its own failed because `/etc/prometheus/alert-rules.yml`
+exists only inside the Prometheus container, where Compose mounts it.
+**Fix:** Checked the rules file directly with `promtool check rules` (3 rules found); the running
+Prometheus loaded both files.
+**Lesson:** Paths in configuration files refer to the container's file system, not the host's.
