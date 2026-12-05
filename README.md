@@ -11,7 +11,7 @@ with free industry tools.
 |---|---|
 | Packaging | Docker + Docker Compose |
 | Deployment (CI/CD) | GitHub Actions |
-| Monitoring | Prometheus + Grafana *(coming next)* |
+| Monitoring | Prometheus + Grafana |
 | Logging (bonus) | Grafana Loki *(coming next)* |
 
 ## Endpoints
@@ -29,6 +29,24 @@ Demo switches for observability, used to generate slow requests and errors on pu
 
 - `GET /notes?delay_ms=800` makes the request slow (max 5000 ms).
 - `GET /notes?fail=true` raises an error and returns HTTP 500.
+
+## Monitoring
+
+`docker compose up -d` also starts Prometheus and Grafana:
+
+- Prometheus: http://localhost:9090 scrapes `app:8000/metrics` every 5 s
+  (targets at `/targets`, alerts at `/alerts`).
+- Grafana: http://localhost:3000 (login `admin` / `admin`) opens the provisioned
+  **Notes API** dashboard: status, requests/s, 5xx error rate, notes stored,
+  request rate per endpoint, responses by status code and p50/p95/p99 latency.
+
+Alert rules (`monitoring/prometheus/alert-rules.yml`):
+
+| Alert | Fires when |
+|---|---|
+| `NotesApiDown` | the app cannot be scraped for 30 s |
+| `HighErrorRate` | more than 5 % of requests return 5xx for 30 s |
+| `HighLatencyP95` | p95 latency is above 500 ms for 30 s |
 
 ## Logs
 

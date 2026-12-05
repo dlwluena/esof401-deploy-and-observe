@@ -1,0 +1,38 @@
+# Alert rules. Prometheus checks them every evaluation_interval;
+# their state (inactive / pending / firing) is shown at http://localhost:9090/alerts.
+groups:
+  - name: notes-api
+    rules:
+      # The app does not answer the scrape at all.
+      - alert: NotesApiDown
+        expr: up{job="notes-api"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Notes API is down"
+          description: "Prometheus could not scrape the Notes API for more than 30 seconds."
+
+      # More than 5 % of requests in the last minute ended with a 5xx error.
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="notes-api", status=~"5.."}[1m]))
+            / sum(rate(http_requests_total{job="notes-api"}[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate on the Notes API"
+          description: "{{ $value | humanizePercentage }} of requests failed in the last minute."
+
+      # 95 % of requests should finish within 500 ms.
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="notes-api"}[1m]))) > 0.5
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow responses on the Notes API"
+          description: "p95 latency is {{ $value | humanizeDuration }} (limit 500 ms)."
