@@ -39,3 +39,14 @@ non-code folders.
 **Problem:** Colima does not ship the `buildx` plugin, so Compose falls back to the classic builder.
 **Fix:** Builds still work; optional fix on macOS: `brew install docker-buildx` and link it into
 `~/.docker/cli-plugins`. GitHub Actions uses BuildKit, so the pipeline is not affected.
+
+## 6. Published image was private
+**Problem:** GitHub Container Registry creates new packages as private, so an anonymous
+`docker pull ghcr.io/dlwluena/notes-api:latest` failed.
+**Fix:** Changed the package visibility to public in the package settings on GitHub.
+**Lesson:** Publishing an image and making it available are two separate steps.
+
+## 7. Node.js 20 deprecation warning in GitHub Actions
+**Problem:** The first pipeline run succeeded but showed a warning: some actions target
+Node.js 20, which GitHub is phasing out, and are forced to run on Node.js 24.
+**Fix:** None needed for the result; updating the actions to newer major versions removes it.
