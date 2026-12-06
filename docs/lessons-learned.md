@@ -59,3 +59,10 @@ exists only inside the Prometheus container, where Compose mounts it.
 **Fix:** Checked the rules file directly with `promtool check rules` (3 rules found); the running
 Prometheus loaded both files.
 **Lesson:** Paths in configuration files refer to the container's file system, not the host's.
+
+## 9. Unexpected "Value" series in the log panel
+**Problem:** The "Log lines by level" panel showed a fourth series, "Value", next to the levels.
+A few start-up lines are not JSON, so Alloy could not add a `level` label to them.
+**Fix:** Filtered the panel query with `level=~".+"`.
+**Lesson:** A label pipeline only covers lines in the expected format; queries should not assume
+every line has every label.

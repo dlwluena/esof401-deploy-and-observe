@@ -1,4 +1,4 @@
-# Grafana connects to Prometheus automatically at start-up (no clicking in the UI).
+# Grafana connects to Prometheus and Loki automatically at start-up (no clicking in the UI).
 apiVersion: 1
 
 datasources:
@@ -10,3 +10,9 @@ datasources:
     isDefault: true
     jsonData:
       timeInterval: 5s
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100

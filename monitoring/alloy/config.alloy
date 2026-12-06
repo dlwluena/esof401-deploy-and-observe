@@ -1,0 +1,53 @@
+// Grafana Alloy collects the containers' stdout logs and sends them to Loki.
+// Pipeline: find containers -> label them -> read logs -> parse JSON -> send to Loki.
+
+// 1. Find the running containers through the Docker socket.
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// 2. Turn Docker metadata into Loki labels: container name and Compose service.
+discovery.relabel "containers" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label  = "service"
+  }
+}
+
+// 3. Read the logs of every discovered container.
+loki.source.docker "containers" {
+  host          = "unix:///var/run/docker.sock"
+  targets       = discovery.relabel.containers.output
+  forward_to    = [loki.process.app.receiver]
+  refresh_interval = "5s"
+}
+
+// 4. The Notes API writes one JSON object per line: use its "level" field as a label,
+//    so Grafana can filter by level quickly. Other containers pass through unchanged.
+loki.process "app" {
+  stage.match {
+    selector = "{service=\"app\"}"
+
+    stage.json {
+      expressions = { level = "level" }
+    }
+    stage.labels {
+      values = { level = "" }
+    }
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+// 5. Send everything to Loki.
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

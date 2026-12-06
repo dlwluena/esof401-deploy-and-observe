@@ -1,6 +1,6 @@
 # One `docker compose up` starts the application and its monitoring stack:
-# app (:8000) -> scraped by Prometheus (:9090) -> shown in Grafana (:3000).
-# Loki is added in the next step.
+# metrics: app (:8000) -> scraped by Prometheus (:9090) -> shown in Grafana (:3000)
+# logs:    app stdout  -> collected by Alloy (:12345)  -> stored in Loki (:3100) -> Grafana
 name: esof401
 
 services:
@@ -51,8 +51,39 @@ services:
       - "3000:3000"
     depends_on:
       - prometheus
+      - loki
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: loki
+    command: -config.file=/etc/loki/config.yml
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/config.yml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.5.1
+    container_name: alloy
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345   # Alloy's own UI, shows the pipeline
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      # Read-only access to the Docker socket, to find containers and read their logs.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "12345:12345"
+    depends_on:
+      - loki
     restart: unless-stopped
 
 volumes:
   prometheus-data:
   grafana-data:
+  loki-data:

@@ -12,7 +12,7 @@ with free industry tools.
 | Packaging | Docker + Docker Compose |
 | Deployment (CI/CD) | GitHub Actions |
 | Monitoring | Prometheus + Grafana |
-| Logging (bonus) | Grafana Loki *(coming next)* |
+| Logging (bonus) | Grafana Loki + Grafana Alloy |
 
 ## Endpoints
 
@@ -52,6 +52,17 @@ Alert rules (`monitoring/prometheus/alert-rules.yml`):
 
 Every log line is one JSON object written to stdout, with `level` (`info`, `warning`, `error`),
 `message`, request fields (`method`, `path`, `status`, `duration_ms`), and the student name and ID.
+
+Grafana Alloy (http://localhost:12345) reads the containers' logs through the Docker socket,
+adds the labels `container`, `service` and (for the app) `level`, and sends them to Loki
+(port 3100). In Grafana, open **Explore → Loki**, or see the two log panels at the bottom of
+the dashboard. Example queries:
+
+```logql
+{service="app", level="error"}
+{service="app"} | json | status >= 400
+sum by (level) (count_over_time({service="app"}[1m]))
+```
 
 ## Configuration
 
