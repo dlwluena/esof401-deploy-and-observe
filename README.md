@@ -17,26 +17,24 @@ with free industry tools.
 ## Architecture
 
 ```mermaid
-flowchart LR
-    dev["Developer"] -->|git push| gh["GitHub repository"]
-
-    subgraph ci["GitHub Actions (CI/CD)"]
+flowchart TB
+    subgraph ci["CI/CD: GitHub Actions"]
         direction LR
-        build["build"] --> test["test"] --> package["package<br/>(build image + smoke test)"]
+        dev["Developer"] -->|git push| gh["GitHub repository"] --> build["build"] --> test["test"] --> package["package<br/>image + smoke test"] -->|docker push| ghcr[("GHCR<br/>ghcr.io/dlwluena/notes-api")]
     end
 
-    gh --> build
-    package -->|docker push| ghcr[("GitHub Container Registry<br/>ghcr.io/dlwluena/notes-api")]
-
-    subgraph host["Docker Compose on one machine (docker compose up -d)"]
-        client["Users / traffic script"] -->|HTTP :8000| app["Notes API<br/>FastAPI"]
-        prom["Prometheus :9090<br/>+ alert rules"] -->|scrape /metrics every 5 s| app
+    subgraph host["One machine: docker compose up -d"]
+        direction LR
+        client["Users /<br/>traffic script"] -->|HTTP :8000| app["Notes API<br/>FastAPI"]
+        app -->|"/metrics, scraped every 5 s"| prom["Prometheus :9090<br/>+ alert rules"]
         app -->|JSON logs on stdout| docker[("Docker")]
-        alloy["Grafana Alloy :12345"] -->|read logs via Docker socket| docker
+        docker -->|read via Docker socket| alloy["Grafana Alloy :12345"]
         alloy -->|push| loki["Loki :3100"]
-        grafana["Grafana :3000<br/>dashboard + Explore"] -->|PromQL| prom
-        grafana -->|LogQL| loki
+        prom -->|PromQL| grafana["Grafana :3000<br/>dashboard + Explore"]
+        loki -->|LogQL| grafana
     end
+
+    ci ~~~ host
 ```
 
 | Flow | Path |
