@@ -14,6 +14,37 @@ with free industry tools.
 | Monitoring | Prometheus + Grafana |
 | Logging (bonus) | Grafana Loki + Grafana Alloy |
 
+## Architecture
+
+```mermaid
+flowchart LR
+    dev["Developer"] -->|git push| gh["GitHub repository"]
+
+    subgraph ci["GitHub Actions (CI/CD)"]
+        direction LR
+        build["build"] --> test["test"] --> package["package<br/>(build image + smoke test)"]
+    end
+
+    gh --> build
+    package -->|docker push| ghcr[("GitHub Container Registry<br/>ghcr.io/dlwluena/notes-api")]
+
+    subgraph host["Docker Compose on one machine (docker compose up -d)"]
+        client["Users / traffic script"] -->|HTTP :8000| app["Notes API<br/>FastAPI"]
+        prom["Prometheus :9090<br/>+ alert rules"] -->|scrape /metrics every 5 s| app
+        app -->|JSON logs on stdout| docker[("Docker")]
+        alloy["Grafana Alloy :12345"] -->|read logs via Docker socket| docker
+        alloy -->|push| loki["Loki :3100"]
+        grafana["Grafana :3000<br/>dashboard + Explore"] -->|PromQL| prom
+        grafana -->|LogQL| loki
+    end
+```
+
+| Flow | Path |
+|---|---|
+| Deployment | `git push` → GitHub Actions builds, tests and packages the app → image published to GHCR |
+| Metrics | Notes API `/metrics` → Prometheus (scrape and alert rules) → Grafana dashboard |
+| Logs | Notes API stdout (JSON) → Docker → Alloy → Loki → Grafana (Explore and log panels) |
+
 ## Endpoints
 
 | Method | Path | Description |
