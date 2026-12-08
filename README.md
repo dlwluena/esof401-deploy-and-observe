@@ -48,6 +48,17 @@ Alert rules (`monitoring/prometheus/alert-rules.yml`):
 | `HighErrorRate` | more than 5 % of requests return 5xx for 30 s |
 | `HighLatencyP95` | p95 latency is above 500 ms for 30 s |
 
+## Demo traffic
+
+`scripts/generate-traffic.sh` sends traffic in four phases (normal, errors, slow, normal),
+so each one is visible on the dashboard, in the alerts and in the logs:
+
+```bash
+scripts/generate-traffic.sh 90    # 90 seconds per phase, about 6 minutes in total
+```
+
+During the *errors* phase `HighErrorRate` fires, and during the *slow* phase `HighLatencyP95` fires.
+
 ## Logs
 
 Every log line is one JSON object written to stdout, with `level` (`info`, `warning`, `error`),
