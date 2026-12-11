@@ -118,10 +118,14 @@ sum by (level) (count_over_time({service="app"}[1m]))
 Requires Docker Engine with the Compose plugin (Docker Desktop, or Colima on macOS).
 
 ```bash
+git clone https://github.com/dlwluena/esof401-deploy-and-observe.git
+cd esof401-deploy-and-observe
 docker compose up -d --build
 ```
 
 - API: http://localhost:8000 (interactive docs at http://localhost:8000/docs)
+- Grafana: http://localhost:3000 (`admin` / `admin`)
+- Prometheus: http://localhost:9090
 - Check it: `curl localhost:8000/health`
 - Logs: `docker compose logs -f app`
 - Stop: `docker compose down`
